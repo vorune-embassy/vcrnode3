@@ -1,0 +1,628 @@
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Barlow+Condensed:wght@300;400;600;700;800&display=swap');
+
+*{box-sizing:border-box;margin:0;padding:0;}
+
+:root{
+  --green:#1a3a1a;
+  --green-mid:#2d5a2d;
+  --green-bright:#4a8a3a;
+  --green-glow:#6ab840;
+  --green-text:#a8d870;
+  --green-dim:#3a5a2a;
+  --cream:#e8e0c8;
+  --dark:#060e06;
+  --amber:#c8a840;
+  --red:#8a2010;
+  --red-bright:#d84030;
+}
+
+body{margin:0;background:var(--dark);}
+
+.portal{
+  background:var(--dark);
+  min-height:600px;
+  font-family:'Share Tech Mono',monospace;
+  position:relative;
+  overflow:hidden;
+}
+
+/* animated scan lines */
+.portal::before{
+  content:'';
+  position:absolute;
+  inset:0;
+  background:repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(106,184,64,0.03) 2px,
+    rgba(106,184,64,0.03) 4px
+  );
+  pointer-events:none;
+  z-index:10;
+  animation:scan 8s linear infinite;
+}
+
+@keyframes scan{
+  0%{background-position:0 0;}
+  100%{background-position:0 100px;}
+}
+
+/* corner decorations */
+.corner{position:absolute;width:28px;height:28px;z-index:5;}
+.corner.tl{top:12px;left:12px;border-top:1.5px solid var(--green-bright);border-left:1.5px solid var(--green-bright);}
+.corner.tr{top:12px;right:12px;border-top:1.5px solid var(--green-bright);border-right:1.5px solid var(--green-bright);}
+.corner.bl{bottom:12px;left:12px;border-bottom:1.5px solid var(--green-bright);border-left:1.5px solid var(--green-bright);}
+.corner.br{bottom:12px;right:12px;border-bottom:1.5px solid var(--green-bright);border-right:1.5px solid var(--green-bright);}
+
+/* SCREENS */
+.screen{display:none;flex-direction:column;align-items:center;padding:40px 28px;min-height:600px;animation:fadeIn 0.4s ease;}
+.screen.active{display:flex;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+
+/* HEADER */
+.embassy-header{text-align:center;margin-bottom:32px;}
+
+.vcr-badge{
+  font-size:9px;color:var(--green-dim);letter-spacing:0.25em;text-transform:uppercase;
+  border:1px solid var(--green);padding:3px 12px;border-radius:2px;display:inline-block;margin-bottom:12px;
+}
+
+.embassy-vorn{
+  font-size:13px;color:var(--green-dim);letter-spacing:0.22em;margin-bottom:4px;
+}
+
+.embassy-title{
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:32px;font-weight:800;
+  color:var(--green-text);
+  letter-spacing:0.15em;text-transform:uppercase;
+  line-height:1;
+  margin-bottom:6px;
+}
+
+.embassy-sub{
+  font-size:8px;color:var(--green-dim);letter-spacing:0.14em;
+  border-top:1px solid var(--green);
+  border-bottom:1px solid var(--green);
+  padding:4px 0;margin-top:6px;
+}
+
+/* STATUS BAR */
+.status-bar{
+  display:flex;align-items:center;gap:8px;
+  font-size:8px;color:var(--green-dim);letter-spacing:0.1em;
+  margin-bottom:28px;
+}
+.status-dot{width:6px;height:6px;border-radius:50%;background:var(--green-glow);animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.3;}}
+
+/* MENU CARDS */
+.menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;width:100%;max-width:560px;}
+
+.menu-card{
+  border:1px solid var(--green-mid);
+  border-radius:6px;
+  padding:24px 20px;
+  cursor:pointer;
+  transition:all 0.2s;
+  background:rgba(30,58,20,0.15);
+  text-align:left;
+  position:relative;
+  overflow:hidden;
+}
+.menu-card::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(106,184,64,0.04) 0%,transparent 60%);
+  pointer-events:none;
+}
+.menu-card:hover{border-color:var(--green-glow);background:rgba(30,58,20,0.3);}
+
+.menu-card-icon{font-size:28px;margin-bottom:12px;display:block;}
+.menu-card-vorn{font-size:9px;color:var(--green-dim);letter-spacing:0.16em;margin-bottom:4px;}
+.menu-card-title{
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:16px;font-weight:700;
+  color:var(--green-text);letter-spacing:0.1em;text-transform:uppercase;
+  margin-bottom:8px;
+}
+.menu-card-desc{font-size:8px;color:var(--green-dim);letter-spacing:0.06em;line-height:1.7;}
+.menu-card-arrow{
+  font-size:10px;color:var(--green-bright);letter-spacing:0.1em;
+  margin-top:14px;display:block;
+}
+
+/* BACK BTN */
+.back-btn{
+  font-size:8px;color:var(--green-dim);letter-spacing:0.14em;
+  border:1px solid var(--green);padding:5px 14px;border-radius:2px;
+  cursor:pointer;margin-bottom:24px;align-self:flex-start;
+  transition:all 0.15s;background:transparent;
+}
+.back-btn:hover{border-color:var(--green-bright);color:var(--green-text);}
+
+/* INFO SCREEN */
+.info-block{
+  width:100%;max-width:560px;
+  border:1px solid var(--green-mid);border-radius:6px;
+  padding:20px;margin-bottom:14px;
+  background:rgba(20,40,14,0.2);
+}
+.info-block-title{
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:13px;font-weight:700;color:var(--green-text);
+  letter-spacing:0.14em;text-transform:uppercase;
+  border-bottom:1px solid var(--green);padding-bottom:8px;margin-bottom:12px;
+}
+.info-block-vorn{font-size:9px;color:var(--green-dim);letter-spacing:0.14em;margin-bottom:2px;}
+.info-row{display:flex;justify-content:space-between;margin-bottom:7px;align-items:baseline;}
+.info-label{font-size:8px;color:var(--green-dim);letter-spacing:0.1em;text-transform:uppercase;}
+.info-value{font-size:9px;color:var(--green-text);letter-spacing:0.06em;text-align:right;}
+.info-para{font-size:8.5px;color:var(--green-dim);letter-spacing:0.04em;line-height:1.8;}
+
+/* FOUND SCREEN */
+.found-form{width:100%;max-width:480px;}
+
+.found-intro{
+  border:1px solid var(--green-mid);border-radius:6px;padding:16px 18px;
+  margin-bottom:20px;background:rgba(20,40,14,0.2);
+}
+.found-intro-vorn{font-size:9px;color:var(--green-dim);letter-spacing:0.14em;margin-bottom:4px;}
+.found-intro-text{font-size:8.5px;color:var(--green-dim);line-height:1.8;letter-spacing:0.04em;}
+
+.input-label{font-size:8px;color:var(--green-dim);letter-spacing:0.14em;text-transform:uppercase;margin-bottom:6px;display:block;}
+.id-input{
+  width:100%;background:#060e06;
+  border:1px solid var(--green-mid);border-radius:4px;
+  padding:12px 14px;
+  font-family:'Share Tech Mono',monospace;
+  font-size:16px;color:var(--green-text);
+  letter-spacing:0.12em;text-transform:uppercase;
+  outline:none;
+  transition:border-color 0.15s;
+  margin-bottom:6px;
+}
+.id-input:focus{border-color:var(--green-glow);}
+.id-input::placeholder{color:var(--green);font-size:12px;}
+.input-hint{font-size:7.5px;color:var(--green);letter-spacing:0.08em;margin-bottom:16px;}
+
+.submit-btn{
+  width:100%;padding:12px;
+  background:var(--green-mid);border:1px solid var(--green-bright);
+  border-radius:4px;
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:14px;font-weight:700;
+  color:var(--green-text);letter-spacing:0.18em;text-transform:uppercase;
+  cursor:pointer;transition:all 0.2s;
+}
+.submit-btn:hover{background:var(--green-bright);color:#fff;}
+
+/* RESULT SCREENS */
+.result-block{
+  width:100%;max-width:520px;
+  border-radius:6px;padding:22px 20px;margin-bottom:14px;
+}
+
+.result-block.beenie{
+  border:1px solid var(--green-bright);
+  background:rgba(30,60,20,0.25);
+}
+
+.result-block.kevon{
+  border:1px solid #8a5a18;
+  background:rgba(60,30,10,0.2);
+}
+
+.result-block.unknown{
+  border:1px solid var(--green);
+  background:rgba(20,30,14,0.2);
+}
+
+.result-status{
+  font-size:8px;letter-spacing:0.18em;text-transform:uppercase;
+  padding:3px 10px;border-radius:2px;display:inline-block;margin-bottom:14px;
+}
+.result-status.clear{background:rgba(74,138,58,0.2);color:var(--green-glow);border:1px solid var(--green-bright);}
+.result-status.monitored{background:rgba(138,90,24,0.2);color:#d4a040;border:1px solid #8a5a18;}
+.result-status.unknown-st{background:rgba(40,40,40,0.3);color:var(--green-dim);border:1px solid var(--green);}
+
+.result-id{
+  font-size:11px;color:var(--green-dim);letter-spacing:0.1em;margin-bottom:4px;
+}
+
+.result-name{
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:28px;font-weight:800;
+  letter-spacing:0.08em;margin-bottom:16px;
+  line-height:1;
+}
+.result-name.beenie-name{color:var(--green-text);}
+.result-name.kevon-name{color:#d4a040;}
+
+.result-divider{height:1px;background:var(--green);opacity:0.3;margin:14px 0;}
+
+.result-row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;}
+.result-row-label{font-size:8px;color:var(--green-dim);letter-spacing:0.1em;text-transform:uppercase;}
+.result-row-val{font-size:9px;letter-spacing:0.06em;}
+.result-row-val.good{color:var(--green-glow);}
+.result-row-val.warn{color:#d4a040;}
+.result-row-val.bad{color:var(--red-bright);}
+
+.result-message{
+  font-size:9px;line-height:1.9;letter-spacing:0.04em;
+  padding:14px;border-radius:4px;margin-top:14px;
+}
+.result-message.beenie-msg{
+  background:rgba(30,60,20,0.3);color:var(--green-dim);
+  border-left:3px solid var(--green-bright);
+}
+.result-message.kevon-msg{
+  background:rgba(60,30,10,0.3);color:#a07030;
+  border-left:3px solid #8a5a18;
+}
+.result-message.unknown-msg{
+  background:rgba(20,30,14,0.2);color:var(--green-dim);
+  border-left:3px solid var(--green);
+}
+
+.result-cta{
+  display:inline-block;
+  margin-top:16px;
+  padding:10px 20px;
+  border-radius:4px;
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:13px;font-weight:700;
+  letter-spacing:0.14em;text-transform:uppercase;
+  cursor:pointer;
+  text-decoration:none;
+  transition:all 0.2s;
+}
+.result-cta.green-cta{
+  background:var(--green-mid);border:1px solid var(--green-bright);
+  color:var(--green-text);
+}
+.result-cta.green-cta:hover{background:var(--green-bright);}
+.result-cta.amber-cta{
+  background:rgba(138,90,24,0.2);border:1px solid #8a5a18;
+  color:#d4a040;
+}
+.result-cta.amber-cta:hover{background:rgba(138,90,24,0.4);}
+
+.scan-bar{
+  height:2px;background:var(--green-glow);
+  animation:scanbar 2s ease-in-out infinite;
+  margin-bottom:20px;opacity:0.4;
+  border-radius:1px;
+  width:100%;max-width:480px;
+}
+@keyframes scanbar{
+  0%,100%{transform:scaleX(0.1);transform-origin:left;}
+  50%{transform:scaleX(1);transform-origin:left;}
+}
+
+.footer-note{
+  font-size:7px;color:var(--green);letter-spacing:0.1em;
+  text-align:center;margin-top:24px;opacity:0.6;
+}
+
+.progress-bar{
+  width:100%;height:2px;background:rgba(74,138,58,0.2);
+  border-radius:1px;overflow:hidden;margin:6px 0 2px;
+}
+.progress-fill{height:100%;border-radius:1px;transition:width 0.5s;}
+.progress-fill.green{background:var(--green-glow);}
+.progress-fill.amber{background:#d4a040;}
+</style>
+
+<div class="portal">
+  <div class="corner tl"></div>
+  <div class="corner tr"></div>
+  <div class="corner bl"></div>
+  <div class="corner br"></div>
+
+  <!-- ═══ SCREEN 1: HOME ═══ -->
+  <div class="screen active" id="screen-home">
+    <div class="embassy-header">
+      <div class="vcr-badge">VCR · DIPLOMATIC CHANNEL · EARTH SECTOR 7</div>
+      <div class="embassy-vorn">⊣⊙⌿⟀⍜⌥ ⌥⌭⟟⌬⟂⟂⌞ ⌔⊙⌿⌤⌬⊿</div>
+      <div class="embassy-title">Vorune Embassy Portal</div>
+      <div class="embassy-sub">⊙⊢⊢⍿⌒⍿⌬⊿ ⌿⌥⌔⌿⌥⟂⌥⍜⌤⌬⌤⍿⊙⍜ · Unified Identity System — Planet Vorune · Node Central-3</div>
+    </div>
+
+    <div class="status-bar">
+      <div class="status-dot"></div>
+      <span>CHANNEL ACTIVE · CYCLE 72.4.9 · EARTH UPLINK STABLE</span>
+    </div>
+
+    <div class="menu-grid">
+      <div class="menu-card" onclick="showScreen('screen-info')">
+        <span class="menu-card-icon">⌬</span>
+        <div class="menu-card-vorn">⍿⍜⊢⊙⌿⌭⌬⌤⍿⊙⍜ / ⊣⊙⌿⟀⍜⌥</div>
+        <div class="menu-card-title">About Vorune</div>
+        <div class="menu-card-desc">Learn about Planet Vorune, the Civil Registry, and the Vorunian diplomatic presence on Earth.</div>
+        <span class="menu-card-arrow">ACCESS INFORMATION DATABASE →</span>
+      </div>
+      <div class="menu-card" onclick="showScreen('screen-found')">
+        <span class="menu-card-icon">⌗</span>
+        <div class="menu-card-vorn">⍿⊓ ⌒⌬⌿⊓ ⊢⊙⟀⍜⊓</div>
+        <div class="menu-card-title">Found an ID Card?</div>
+        <div class="menu-card-desc">Found a Vorunian identity document on Earth? Enter the ID number to initiate a lost document report.</div>
+        <span class="menu-card-arrow">SUBMIT FOUND DOCUMENT →</span>
+      </div>
+    </div>
+
+    <div class="footer-note">
+      VORUNE CIVIL REGISTRY · EARTH DIPLOMATIC CHANNEL · UNAUTHORISED ACCESS IS A CLASS 3 INFRACTION<br>
+      VCR-GOV-0042 · CENTRAL NODE-3 · VERSION 3.1.7
+    </div>
+  </div>
+
+  <!-- ═══ SCREEN 2: INFO ═══ -->
+  <div class="screen" id="screen-info">
+    <button class="back-btn" onclick="showScreen('screen-home')">← BACK TO PORTAL</button>
+
+    <div class="embassy-header" style="margin-bottom:20px;">
+      <div class="embassy-vorn">⍿⍜⊢⊙⌿⌭⌬⌤⍿⊙⍜ ⊓⌬⌤⌬⟟⌬⟂⌥</div>
+      <div class="embassy-title" style="font-size:22px;">Information Database</div>
+    </div>
+
+    <div class="scan-bar"></div>
+
+    <div class="info-block">
+      <div class="info-block-vorn">⌔⊿⌬⍜⌥⌤ ⊣⊙⌿⟀⍜⌥</div>
+      <div class="info-block-title">About Planet Vorune</div>
+      <div class="info-para">
+        Vorune is a mid-orbit planet in the Verak system, home to the Vorunian species. Vorunians are distinguished by their symmetric dual antennas, half-lidded eye state, and an advanced cognitive classification system administered by the Vorune Civil Registry. Vorune maintains diplomatic uplinks with select Earth locations deemed of consistent cultural value.
+      </div>
+    </div>
+
+    <div class="info-block">
+      <div class="info-block-vorn">⌒⍿⊣⍿⊿ ⌿⌥⟡⍿⟂⌤⌿⌞ / ⊣⌒⌿</div>
+      <div class="info-block-title">The Civil Registry</div>
+      <div class="info-row">
+        <span class="info-label">Authority</span>
+        <span class="info-value">VCR-GOV-0042</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Issuing Node</span>
+        <span class="info-value">Central Node-3</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Current Cycle</span>
+        <span class="info-value">72.4.9</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Active Registered Citizens</span>
+        <span class="info-value">4,891,204</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Earth Uplink Status</span>
+        <span class="info-value" style="color:var(--green-glow);">ACTIVE</span>
+      </div>
+    </div>
+
+    <div class="info-block">
+      <div class="info-block-vorn">⌥⌬⌿⌤⍿ ⊓⍿⌔⊿⊙⌭⌬⌒⌞</div>
+      <div class="info-block-title">Earth Diplomatic Presence</div>
+      <div class="info-para">
+        The Vorune Embassy maintains a permanent uplink with Highend BKK, Bangkok, Thailand — Earth Sector 7. Registry data confirms this location receives the highest concentration of Vorunian activity on Earth. The Embassy does not maintain a physical office. All diplomatic functions are conducted through this portal and the Highend BKK location directly.
+      </div>
+      <div style="margin-top:12px;">
+        <div class="info-row">
+          <span class="info-label">Primary Earth Contact Point</span>
+          <span class="info-value" style="color:var(--green-glow);">Highend BKK · Bangkok</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Earth Web Presence</span>
+          <span class="info-value"><a href="https://highendbkk.com" target="_blank" style="color:var(--green-text);text-decoration:none;">highendbkk.com</a></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-note">INFORMATION CURRENT AS OF CYCLE 72.4.9 · SUBJECT TO REGISTRY UPDATE</div>
+  </div>
+
+  <!-- ═══ SCREEN 3: FOUND CARD ═══ -->
+  <div class="screen" id="screen-found">
+    <button class="back-btn" onclick="showScreen('screen-home')">← BACK TO PORTAL</button>
+
+    <div class="embassy-header" style="margin-bottom:20px;">
+      <div class="embassy-vorn">⊢⊙⟀⍜⊓ ⊓⊙⌒⟀⌭⌥⍜⌤ ⌿⌥⌔⊙⌿⌤</div>
+      <div class="embassy-title" style="font-size:22px;">Found Document Report</div>
+    </div>
+
+    <div class="found-form">
+      <div class="found-intro">
+        <div class="found-intro-vorn">⍿⍜⟂⌤⌿⟀⌒⌤⍿⊙⍜⟂ / ⊢⊙⌿ ⌥⌬⌿⌤⍿ ⟂⟀⟟⌭⍿⌤⌤⌥⌿⟂</div>
+        <div class="found-intro-text">
+          If you have found a Vorunian Civil Registry ID card on Earth, enter the ID number printed on the front of the document below. Our system will cross-reference the registry and initiate the appropriate protocol.<br><br>
+          The ID number is located in the dark block at the bottom of the card front.<br>
+          Format: <span style="color:var(--green-text);">VRN-XX-XXXX-XX</span>
+        </div>
+      </div>
+
+      <label class="input-label">⌥⍜⌤⌥⌿ ⍿⊓ ⍜⟀⌭⟟⌥⌿ / Enter ID Number</label>
+      <input
+        class="id-input"
+        id="id-input"
+        type="text"
+        placeholder="VRN-3A-7742-BO"
+        maxlength="16"
+        autocomplete="off"
+        spellcheck="false"
+      />
+      <div class="input-hint">⌒⌬⟂⌥ ⍿⍜⟂⌥⍜⟂⍿⌤⍿⊣⌥ · Enter exactly as printed on the card · Hyphens included</div>
+
+      <button class="submit-btn" id="submit-btn">
+        ⟂⟀⟟⌭⍿⌤ ⌤⊙ ⌿⌥⟡⍿⟂⌤⌿⌞ · Submit to Registry
+      </button>
+
+      <div id="result-area" style="margin-top:20px;"></div>
+    </div>
+
+    <div class="footer-note">ALL FOUND DOCUMENT REPORTS ARE LOGGED · VORUNE CIVIL REGISTRY CYCLE 72.4.9</div>
+  </div>
+
+</div>
+
+<script>
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.getElementById('result-area').innerHTML='';
+  if(document.getElementById('id-input')) document.getElementById('id-input').value='';
+}
+
+const CARDS = {
+  'VRN-3A-7742-BO': 'beenie',
+  'VRN3A7742BO': 'beenie',
+  'VRN-3C-1189-KZ': 'kevon',
+  'VRN3C1189KZ': 'kevon',
+};
+
+function normalise(val){
+  return val.toUpperCase().replace(/\s/g,'');
+}
+
+function lookup(){
+  const raw = document.getElementById('id-input').value;
+  const key = normalise(raw);
+  const match = CARDS[key] || CARDS[key.replace(/-/g,'')];
+
+  const area = document.getElementById('result-area');
+
+  // processing animation
+  area.innerHTML = `<div style="font-size:8px;color:var(--green-dim);letter-spacing:0.14em;text-align:center;padding:20px 0;">
+    <div class="status-dot" style="display:inline-block;margin-right:8px;"></div>
+    QUERYING REGISTRY · CYCLE 72.4.9 · NODE CENTRAL-3...
+  </div>`;
+
+  setTimeout(()=>{
+    if(match === 'beenie'){
+      area.innerHTML = `
+        <div class="result-block beenie">
+          <span class="result-status clear">DOCUMENT LOCATED · STATUS: REPORTED LOST</span>
+          <div class="result-id">VRN-3A-7742-BO · COGNITIVE CLASS: STABLE-III</div>
+          <div class="result-name beenie-name">Beenie Orvane</div>
+
+          <div class="result-row">
+            <span class="result-row-label">Registry Status</span>
+            <span class="result-row-val good">CLEAR</span>
+          </div>
+          <div class="result-row">
+            <span class="result-row-label">Clearance Level</span>
+            <span class="result-row-val good">Level 3</span>
+          </div>
+          <div class="result-row">
+            <span class="result-row-label">Stability Index</span>
+            <span class="result-row-val good">92%</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill green" style="width:92%"></div></div>
+          <div class="result-row" style="margin-top:8px;">
+            <span class="result-row-label">Hatch Zone</span>
+            <span class="result-row-val">Z-3 · Verak Basin</span>
+          </div>
+          <div class="result-row">
+            <span class="result-row-label">Earth Location Tracking</span>
+            <span class="result-row-val good">ACTIVE</span>
+          </div>
+          <div class="result-row">
+            <span class="result-row-label">Time Spent at Highend BKK</span>
+            <span class="result-row-val good">74%</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill green" style="width:74%"></div></div>
+
+          <div class="result-divider"></div>
+
+          <div class="result-message beenie-msg">
+            ⌿⌥⌔⊙⌿⌤ ⌿⌥⌒⌥⍿⊣⌥⊓ · This ID card was reported lost by the registered holder.<br><br>
+            Thank you for submitting this report to the Vorune Civil Registry. Your cooperation is noted and logged under Cycle 72.4.9.<br><br>
+            Registry tracking shows <strong style="color:var(--green-text);">Beenie Orvane spends approximately 74% of recorded Earth time at Highend BKK, Bangkok</strong>. This is the most probable location to return the document.<br><br>
+            We suggest visiting the establishment directly. The holder has been notified via neural uplink.
+          </div>
+
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;">
+            <a href="https://highendbkk.com" target="_blank" class="result-cta green-cta">VISIT HIGHEND BKK →</a>
+            <a href="https://www.instagram.com/highendbkk" target="_blank" class="result-cta green-cta">INSTAGRAM →</a>
+          </div>
+        </div>
+        <div class="footer-note" style="margin-top:8px;">REPORT LOGGED · REGISTRY NOTIFIED · THANK YOU FOR YOUR COOPERATION</div>
+      `;
+    } else if(match === 'kevon'){
+      area.innerHTML = `
+        <div class="result-block kevon">
+          <span class="result-status monitored">⚑ MONITORED SUBJECT · NO LOST REPORT ON FILE</span>
+          <div class="result-id">VRN-3C-1189-KZ · COGNITIVE CLASS: VARIANT-I</div>
+          <div class="result-name kevon-name">Kevon Zibblex</div>
+
+          <div class="result-row">
+            <span class="result-row-label">Registry Status</span>
+            <span class="result-row-val warn">MONITORED</span>
+          </div>
+          <div class="result-row">
+            <span class="result-row-label">Clearance Level</span>
+            <span class="result-row-val warn">Level 1</span>
+          </div>
+          <div class="result-row">
+            <span class="result-row-label">Stability Index</span>
+            <span class="result-row-val bad">61%</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill amber" style="width:61%"></div></div>
+          <div class="result-row" style="margin-top:8px;">
+            <span class="result-row-label">Behavioral Flags</span>
+            <span class="result-row-val bad">2 ACTIVE</span>
+          </div>
+          <div class="result-row">
+            <span class="result-row-label">Hatch Zone</span>
+            <span class="result-row-val warn">UNKNOWN · ?</span>
+          </div>
+          <div class="result-row">
+            <span class="result-row-label">Time Spent at Highend BKK</span>
+            <span class="result-row-val warn">78%</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill amber" style="width:78%"></div></div>
+
+          <div class="result-divider"></div>
+
+          <div class="result-message kevon-msg">
+            ⍜⊙ ⊿⊙⟂⌤ ⌿⌥⌔⊙⌿⌤ ⊙⍜ ⊢⍿⊿⌥ · No lost document report has been filed for this ID number.<br><br>
+            Note: This card belongs to a <strong style="color:#d4a040;">monitored Vorunian subject</strong> with 2 active behavioral flags. Given his Variant-I cognitive classification, it is unlikely he is aware the card is missing.<br><br>
+            Registry tracking shows <strong style="color:#d4a040;">Kevon Zibblex spends approximately 78% of recorded Earth time at Highend BKK, Bangkok</strong>. This remains the most logical starting point.<br><br>
+            Proceed with reasonable caution. He is friendly. Mostly.
+          </div>
+
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;">
+            <a href="https://highendbkk.com" target="_blank" class="result-cta amber-cta">VISIT HIGHEND BKK →</a>
+            <a href="https://www.instagram.com/highendbkk" target="_blank" class="result-cta amber-cta">INSTAGRAM →</a>
+          </div>
+        </div>
+        <div class="footer-note" style="margin-top:8px;">⚑ MONITORED SUBJECT ACTIVITY LOGGED · REGISTRY FLAGGED · CYCLE 72.4.9</div>
+      `;
+    } else {
+      area.innerHTML = `
+        <div class="result-block unknown">
+          <span class="result-status unknown-st">ID NUMBER NOT FOUND IN REGISTRY</span>
+          <div class="result-message unknown-msg" style="margin-top:12px;">
+            The ID number <strong style="color:var(--green-text);">${raw.toUpperCase()}</strong> does not match any record in the Vorune Civil Registry database.<br><br>
+            Possible reasons:<br>
+            — The number was entered incorrectly. Check the card and try again.<br>
+            — The document is not an official Vorune Civil Registry card.<br>
+            — The record has been purged following a cognitive suspension event.<br><br>
+            If you believe this is an error, contact the Embassy via the Highend BKK Earth uplink point.
+          </div>
+          <div style="margin-top:14px;">
+            <a href="https://highendbkk.com" target="_blank" class="result-cta green-cta">CONTACT VIA HIGHEND BKK →</a>
+          </div>
+        </div>
+      `;
+    }
+  }, 1200);
+}
+
+document.getElementById('submit-btn').addEventListener('click', lookup);
+document.getElementById('id-input').addEventListener('keydown', function(e){
+  if(e.key === 'Enter') lookup();
+});
+</script>
